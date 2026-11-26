@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosskeeper</title>
+<meta name="description" content="Build a tiny living world: shape the habitat, attract strange little creatures and discover the delicate systems that make your miniature ecosystem thrive.">
+<meta property="og:title" content="Mosskeeper: a cozy miniature ecosystem">
+<meta property="og:description" content="Shape a tiny mossy habitat, attract curious creatures and discover what makes them thrive.">
+<meta property="og:image" content="assets/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#5d8a3a">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #3b3226; --ink-soft: #76694f; --paper: #f7f0de; --paper-2: #ece2c6;
+    --line: #d6c6a0; --moss: #5d8a3a; --moss-dark: #456c28; --accent: #c8553d;
+    --gold: #d99a2b; --dew: #3f9cc8; --spore: #8e66c8; --card: #fbf6e8;
+    --shadow: 0 10px 30px rgba(59, 50, 38, 0.14);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #efe6cf; --ink-soft: #c2b593; --paper: #1d1a14; --paper-2: #2a251c;
+      --line: #4a4030; --moss: #86b85c; --moss-dark: #6a9a42; --card: #26221a;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Nunito", system-ui, sans-serif; font-weight: 700; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: var(--moss-dark); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  h1, h2, h3 { font-weight: 900; line-height: 1.15; margin: 0 0 .4em; letter-spacing: -.01em; }
+  h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); }
+  p { margin: 0 0 1em; color: var(--ink-soft); }
+
+  /* nav */
+  .top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--paper) 88%, transparent);
+         backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.2rem; color: var(--ink); text-decoration: none; }
+  .brand img { width: 34px; height: 34px; }
+  .top nav a { margin-left: 18px; color: var(--ink-soft); text-decoration: none; font-size: .95rem; }
+  .top nav a:hover { color: var(--ink); }
+  @media (max-width: 640px) { .top nav a:not(.cta-mini) { display: none; } }
+  .cta-mini { background: var(--moss); color: #fbf7ea !important; padding: 7px 14px; border-radius: 999px; }
+
+  /* hero */
+  .hero { padding: 56px 0 40px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } }
+  .eyebrow { display: inline-block; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px;
+             padding: 4px 12px; font-size: .85rem; color: var(--ink-soft); margin-bottom: 16px; }
+  .hero h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); }
+  .hero h1 span { color: var(--moss); }
+  .lead { font-size: 1.2rem; color: var(--ink-soft); max-width: 34em; }
+  .hero-img { border-radius: 28px; overflow: hidden; box-shadow: var(--shadow); border: 3px solid var(--line); }
+  .hero-img img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+
+  .download { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 22px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 900;
+         border-radius: 18px; padding: 15px 24px; font-size: 1.08rem; transition: transform .12s ease, box-shadow .12s ease; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--moss); color: #fbf7ea; border: 3px solid var(--moss-dark); box-shadow: 0 6px 0 var(--moss-dark); }
+  .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--moss-dark); }
+  .btn-ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+  .btn svg { width: 22px; height: 22px; }
+  .meta { font-size: .9rem; color: var(--ink-soft); width: 100%; }
+  .meta b { color: var(--ink); }
+
+  /* sections */
+  section { padding: 64px 0; }
+  .section-head { max-width: 640px; margin-bottom: 30px; }
+  .alt { background: var(--paper-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 860px) { .features { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .features { grid-template-columns: 1fr; } }
+  .feature { background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 22px; }
+  .feature .ico { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 12px; }
+  .feature h3 { font-size: 1.15rem; }
+  .feature p { margin: 0; font-size: .97rem; }
+
+  /* screenshots */
+  .shots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 260px); gap: 20px;
+           overflow-x: auto; padding: 6px 4px 22px; scroll-snap-type: x mandatory; }
+  .shot { scroll-snap-align: start; margin: 0; }
+  .phone { background: #2a251c; border-radius: 34px; padding: 9px; box-shadow: var(--shadow); }
+  .phone img { border-radius: 26px; aspect-ratio: 9 / 16; object-fit: cover; width: 100%; }
+  .shot figcaption { text-align: center; font-size: .92rem; color: var(--ink-soft); margin-top: 10px; }
+
+  /* residents */
+  .residents { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .residents { grid-template-columns: repeat(2, 1fr); } }
+  .resident { background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 18px; text-align: center; }
+  .resident img { width: 110px; height: 110px; object-fit: contain; margin: 0 auto 8px; }
+  @media (max-width: 480px) { .resident { padding: 12px; } .resident img { width: 84px; height: 84px; } }
+  .resident h3 { font-size: 1.05rem; margin-bottom: 2px; }
+  .rarity { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+  .r-Common { color: var(--moss); } .r-Uncommon { color: #3f8fb0; } .r-Rare { color: #9a5fc4; }
+  .resident p { font-size: .88rem; margin: 6px 0 0; }
+  .resident.secret img { filter: brightness(0); opacity: .32; }
+
+  /* loop */
+  .loop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: step; }
+  @media (max-width: 760px) { .loop { grid-template-columns: 1fr 1fr; } }
+  .loop div { background: var(--card); border: 2px dashed var(--line); border-radius: 20px; padding: 18px; }
+  .loop div::before { counter-increment: step; content: counter(step); display: inline-grid; place-items: center;
+                      width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #fff; font-weight: 900; margin-bottom: 8px; }
+  .loop p { margin: 0; font-size: .95rem; }
+
+  /* install */
+  .install { display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; align-items: start; }
+  @media (max-width: 860px) { .install { grid-template-columns: 1fr; } }
+  ol.steps { padding-left: 1.3em; margin: 0; }
+  ol.steps li { margin-bottom: .7em; color: var(--ink-soft); }
+  ol.steps li b { color: var(--ink); }
+  .note { background: var(--card); border: 2px solid var(--line); border-left: 6px solid var(--gold); border-radius: 16px; padding: 18px; }
+  .note p:last-child { margin: 0; }
+
+  footer { padding: 40px 0 60px; color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/icon.svg" alt="">Mosskeeper</a>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#screens">Screenshots</a>
+      <a href="#residents">Residents</a>
+      <a href="#install">Install</a>
+      <a class="cta-mini" href="#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero" id="download">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Early test build · Android</span>
+        <h1>Build a tiny <span>living</span> world.</h1>
+        <p class="lead">Mosskeeper is a cozy miniature ecosystem. Shape a little mossy habitat, attract strange tiny creatures and discover the delicate conditions that make each of them thrive.</p>
+        <div class="download">
+          <a class="btn btn-primary" id="apk-link" href="https://github.com/jubele/moss_keeper/releases/download/dev-latest/mosskeeper-dev.apk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+            Download APK
+          </a>
+          <a class="btn btn-ghost" href="#install">How to install</a>
+          <div class="meta" id="release-meta">Latest dev build · Android 7.0 or newer</div>
+        </div>
+      </div>
+      <div class="hero-img">
+        <img src="assets/hero.jpg" alt="A floating mossy island diorama full of mushrooms, stones, fallen twigs and tiny creatures" width="1600" height="1000">
+      </div>
+    </div>
+  </div>
+
+  <section id="about" class="alt">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>A diorama that lives on its own</h2>
+        <p>You never steer the creatures directly. You create the conditions — and the habitat answers. Check in for a minute to gather and tidy up, or settle in to redesign your little world.</p>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <div class="ico" style="background:#e3edd2"><svg width="26" height="26" viewBox="0 0 24 24" fill="#5d8a3a"><ellipse cx="7" cy="15" rx="5" ry="3.5"/><ellipse cx="13" cy="12" rx="6" ry="4"/><ellipse cx="18" cy="16" rx="4" ry="3"/></svg></div>
+          <h3>Shape the habitat</h3>
+          <p>Lay moss, leaf litter, stones, fallen twigs, mushroom patches, dew catchers, burrows and a tiny pond. Every piece nudges Moisture, Shade, Nutrients or Stability.</p>
+        </div>
+        <div class="feature">
+          <div class="ico" style="background:#f3ddd6"><svg width="26" height="26" viewBox="0 0 24 24" fill="#c8553d"><ellipse cx="12" cy="13" rx="6" ry="5"/><circle cx="12" cy="7" r="3"/></svg></div>
+          <h3>Attract tiny residents</h3>
+          <p>Eight species, each with its own tastes. Get the conditions right and they move in, multiply and get to work.</p>
+        </div>
+        <div class="feature">
+          <div class="ico" style="background:#ece0f7"><svg width="26" height="26" viewBox="0 0 24 24" fill="#8e66c8"><circle cx="8" cy="14" r="4"/><circle cx="16" cy="13" r="3.4"/><circle cx="12" cy="7" r="3"/></svg></div>
+          <h3>Discover by experimenting</h3>
+          <p>Unknown species appear as silhouettes in your Field Journal, with gentle clues. Combine features, hold the right conditions — and see who shows up.</p>
+        </div>
+        <div class="feature">
+          <div class="ico" style="background:#dceaf3"><svg width="26" height="26" viewBox="0 0 24 24" fill="#3f9cc8"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg></div>
+          <h3>Gather and grow</h3>
+          <p>Creatures produce Organic Matter, Dew, Spores and Research. Tap the glowing motes to gather them and grow your habitat through ten levels.</p>
+        </div>
+        <div class="feature">
+          <div class="ico" style="background:#f6ecc8"><svg width="26" height="26" viewBox="0 0 24 24" fill="#d99a2b"><circle cx="10" cy="10" r="6" fill="none" stroke="#d99a2b" stroke-width="3"/><path d="m15 15 6 6" stroke="#d99a2b" stroke-width="3.4" stroke-linecap="round"/></svg></div>
+          <h3>Observe and research</h3>
+          <p>Watch your creatures to fill journal pages with facts, then spend Research on fifteen upgrades across Habitat, Ecology, Tools and Observation.</p>
+        </div>
+        <div class="feature">
+          <div class="ico" style="background:#e3edd2"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5d8a3a" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>Calm, never punishing</h3>
+          <p>Your habitat keeps living while you're away. Nothing ever dies; unhappy creatures simply slow down until you help them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>A peek inside</h2>
+        <p>Real in-game screenshots from the current test build.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot"><div class="phone"><img src="assets/shots/habitat.jpg" alt="The habitat with its resource bar and condition meters" loading="lazy"></div><figcaption>Your living habitat</figcaption></figure>
+        <figure class="shot"><div class="phone"><img src="assets/shots/discovery.jpg" alt="New species discovered: Mushroom Sprite" loading="lazy"></div><figcaption>A new resident arrives</figcaption></figure>
+        <figure class="shot"><div class="phone"><img src="assets/shots/journal.jpg" alt="The Field Journal listing discovered species" loading="lazy"></div><figcaption>The Field Journal</figcaption></figure>
+        <figure class="shot"><div class="phone"><img src="assets/shots/species.jpg" alt="Species card for the Springtail showing its preferences" loading="lazy"></div><figcaption>What each species likes</figcaption></figure>
+        <figure class="shot"><div class="phone"><img src="assets/shots/build.jpg" alt="Placing a moss mat with a placement preview" loading="lazy"></div><figcaption>Design your diorama</figcaption></figure>
+        <figure class="shot"><div class="phone"><img src="assets/shots/event.jpg" alt="Spore Drift event with floating spore puffs" loading="lazy"></div><figcaption>Spore Drift events</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="residents" class="alt">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Meet the residents</h2>
+        <p>Some arrive in your first minutes. Others only come to a mature, carefully balanced habitat.</p>
+      </div>
+      <div class="residents" id="resident-grid"></div>
+    </div>
+  </section>
+
+  <section id="loop">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How it plays</h2>
+      </div>
+      <div class="loop">
+        <div><h3>Observe</h3><p>See who is thriving, who is sluggish and what the habitat needs.</p></div>
+        <div><h3>Gather</h3><p>Collect what your creatures produced — even while you were away.</p></div>
+        <div><h3>Shape</h3><p>Add, move and remove features to tune the conditions.</p></div>
+        <div><h3>Discover</h3><p>Follow journal clues to attract new species and unlock research.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="alt">
+    <div class="wrap install">
+      <div>
+        <h2>Install the test build</h2>
+        <ol class="steps">
+          <li><b>Download the APK</b> on your Android phone using the button above.</li>
+          <li><b>Open the file.</b> If asked, allow your browser or file manager to <b>install unknown apps</b>.</li>
+          <li><b>Tap Install</b>, then open Mosskeeper and follow the short tutorial.</li>
+        </ol>
+        <p style="margin-top:1em">Requires Android 7.0 or newer on a 64-bit (arm64) device.</p>
+      </div>
+      <div class="note">
+        <h3>This is an early prototype</h3>
+        <p>Builds are produced automatically from the latest development version, so things will change and balance is still being tuned.</p>
+        <p>Dev builds may be signed with a different key each time. If an update refuses to install, uninstall the previous version first (your progress on that device is reset).</p>
+        <p>No ads, no purchases, no tracking: the shop in this build is a clearly-marked test placeholder.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Mosskeeper · a cozy ecosystem game in development</span>
+    <span>Made with Godot · <a href="https://github.com/jubele/moss_keeper/releases">All builds</a></span>
+  </div>
+</footer>
+
+<script>
+  // Residents: the two rarest stay as silhouettes, as they are in the game's Journal.
+  const residents = [
+    {id:"moss_mite", name:"Moss Mite", rarity:"Common", role:"Scavenger", desc:"Gathers Organic Matter from damp moss."},
+    {id:"springtail", name:"Springtail", rarity:"Common", role:"Decomposer", desc:"Breaks down litter, releasing spores and enriching the soil."},
+    {id:"woodlouse", name:"Woodlouse", rarity:"Common", role:"Recycler", desc:"Makes leaf litter far more productive."},
+    {id:"snail", name:"Garden Snail", rarity:"Uncommon", role:"Slow grazer", desc:"Grazes moss, leaving trails that reveal research clues."},
+    {id:"beetle", name:"Bark Beetle", rarity:"Uncommon", role:"Collector", desc:"Hauls organic matter from wood and rich soil."},
+    {id:"mushroom_sprite", name:"Mushroom Sprite", rarity:"Rare", role:"Spore keeper", desc:"A shy fungal sprite that multiplies spores."},
+    {id:"glow_worm", name:"???", rarity:"Rare", role:"Undiscovered", desc:"Only a calm, deeply shaded habitat draws this one.", secret:true},
+    {id:"tiny_frog", name:"???", rarity:"Rare", role:"Undiscovered", desc:"Needs still water and plenty of small prey.", secret:true},
+  ];
+  const grid = document.getElementById("resident-grid");
+  for (const r of residents) {
+    const el = document.createElement("div");
+    el.className = "resident" + (r.secret ? " secret" : "");
+    el.innerHTML = `<img src="assets/residents/${r.id}.png" alt="${r.secret ? "An undiscovered species" : r.name}" loading="lazy">
+      <h3>${r.name}</h3><div class="rarity r-${r.rarity}">${r.rarity} · ${r.role}</div><p>${r.desc}</p>`;
+    grid.appendChild(el);
+  }
+
+  // Latest build info from the public GitHub API (falls back to static text).
+  fetch("https://api.github.com/repos/jubele/moss_keeper/releases/tags/dev-latest")
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(rel => {
+      const apk = (rel.assets || []).find(a => a.name.endsWith(".apk"));
+      if (!apk) return;
+      document.getElementById("apk-link").href = apk.browser_download_url;
+      const date = new Date(rel.published_at || apk.updated_at).toLocaleDateString(undefined, {year:"numeric", month:"short", day:"numeric"});
+      const mb = (apk.size / 1048576).toFixed(1);
+      document.getElementById("release-meta").innerHTML =
+        `<b>${rel.name || "Latest dev build"}</b> · ${date} · ${mb} MB · Android 7.0+`;
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>
