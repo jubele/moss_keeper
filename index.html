@@ -153,7 +153,7 @@
         <h1>Build a tiny <span>living</span> world.</h1>
         <p class="lead">Mosskeeper is a cozy miniature ecosystem. Shape a little mossy habitat, attract strange tiny creatures and discover the delicate conditions that make each of them thrive.</p>
         <div class="download">
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/jubele/moss_keeper/releases/download/dev-latest/mosskeeper-dev.apk">
+          <a class="btn btn-primary" id="apk-link" href="downloads/mosskeeper-dev.apk" download>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
             Download APK
           </a>
@@ -298,19 +298,27 @@
     grid.appendChild(el);
   }
 
-  // Latest build info from the public GitHub API (falls back to static text).
+  // Latest build info: prefer a "dev-latest" GitHub release (updated by CI),
+  // otherwise use the APK committed to this site (downloads/latest.json).
+  const meta = document.getElementById("release-meta");
+  const link = document.getElementById("apk-link");
+  const show = (name, date, size) => {
+    const d = new Date(date).toLocaleDateString(undefined, {year: "numeric", month: "short", day: "numeric"});
+    meta.innerHTML = `<b>${name}</b> · ${d} · ${(size / 1048576).toFixed(1)} MB · Android 7.0+`;
+  };
+  const local = () => fetch("downloads/latest.json", {cache: "no-store"})
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(j => { link.href = j.file; show(j.name, j.date, j.size); })
+    .catch(() => {});
   fetch("https://api.github.com/repos/jubele/moss_keeper/releases/tags/dev-latest")
-    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(r => r.ok ? r.json() : Promise.reject())
     .then(rel => {
       const apk = (rel.assets || []).find(a => a.name.endsWith(".apk"));
-      if (!apk) return;
-      document.getElementById("apk-link").href = apk.browser_download_url;
-      const date = new Date(rel.published_at || apk.updated_at).toLocaleDateString(undefined, {year:"numeric", month:"short", day:"numeric"});
-      const mb = (apk.size / 1048576).toFixed(1);
-      document.getElementById("release-meta").innerHTML =
-        `<b>${rel.name || "Latest dev build"}</b> · ${date} · ${mb} MB · Android 7.0+`;
+      if (!apk) return local();
+      link.href = apk.browser_download_url;
+      show(rel.name || "Latest dev build", rel.published_at || apk.updated_at, apk.size);
     })
-    .catch(() => {});
+    .catch(local);
 </script>
 </body>
 </html>
